@@ -15,6 +15,61 @@ hf_oauth_expiration_minutes: 480
 
 # LeRobot Dataset Visualizer
 
+## Quick Start
+
+### 1. Install Bun
+
+**Linux / macOS**
+```bash
+curl -fsSL https://bun.sh/install | bash
+```
+
+**Windows (PowerShell)**
+```powershell
+powershell -c "irm bun.sh/install.ps1 | iex"
+```
+
+### 2. Clone & Install
+
+```bash
+git clone <仓库地址>
+cd visualize_dataset
+bun install
+```
+
+### 3. Configure environment
+
+网址中目录按照 `org/dataset` 输入，所以 环境变量设置到 `org`上一层目录。
+
+Copy the example file and fill in your path:
+
+**Linux / macOS**
+```bash
+cp .env.local.example .env.local
+# Default path: ~/.cache/huggingface/lerobot
+echo "LOCAL_DATASET_BASE_PATH=$HOME/.cache/huggingface/lerobot" > .env.local
+```
+
+**Windows (PowerShell)**
+```powershell
+copy .env.local.example .env.local
+# Then open .env.local and set:
+# LOCAL_DATASET_BASE_PATH=C:\Users\<username>\.cache\huggingface\lerobot
+```
+
+> `LOCAL_DATASET_BASE_PATH` enables local dataset visualization at `/local/<org>/<dataset>/episode_0`.
+> Skip this step if you only need to browse datasets from HuggingFace.
+
+### 4. Start
+
+```bash
+bun dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+---
+
 LeRobot Dataset Tool and Visualizer is a web application for interactive exploration and visualization of robotics datasets, particularly those in the LeRobot format. It enables users to browse, view, and analyze episodes from large-scale robotics datasets, combining synchronized video playback with rich, interactive data graphs.
 
 ## Project Overview
@@ -56,9 +111,14 @@ This tool is designed to help robotics researchers and practitioners quickly ins
 
 This project uses [Bun](https://bun.sh) as its package manager. If you don't have it installed:
 
+**Linux / macOS**
 ```bash
-# Install Bun
 curl -fsSL https://bun.sh/install | bash
+```
+
+**Windows (PowerShell)**
+```powershell
+powershell -c "irm bun.sh/install.ps1 | iex"
 ```
 
 ### Installation
@@ -99,7 +159,12 @@ bun run format
 
 ### Environment Variables
 
-- `DATASET_URL`: (optional) Base URL for dataset hosting (defaults to HuggingFace Datasets).
+Create a `.env.local` file (see `.env.local.example`):
+
+| Variable | Required | Description |
+|---|---|---|
+| `LOCAL_DATASET_BASE_PATH` | No | Path to local LeRobot cache (e.g. `~/.cache/huggingface/lerobot`). Enables `/local/<org>/<dataset>/episode_N`. |
+| `DATASET_URL` | No | Base URL for dataset hosting (defaults to HuggingFace Datasets). |
 
 ## Docker Deployment
 

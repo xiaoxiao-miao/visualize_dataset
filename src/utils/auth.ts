@@ -31,6 +31,12 @@ export const AUTH_STORAGE_KEY = STORAGE_KEY;
 // URL when running server-side or when the user is not signed in.
 export function proxyHfUrl(url: string): string {
   if (typeof window === "undefined") return url;
+
+  // Local dataset files are served via the /api/local route, no auth required.
+  if (url.startsWith("localfile://")) {
+    return `/api/local/${url.slice("localfile://".length)}`;
+  }
+
   if (!getAuthToken()) return url;
   try {
     const parsed = new URL(url);

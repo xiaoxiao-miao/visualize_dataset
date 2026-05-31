@@ -6,6 +6,7 @@ import {
   type AsyncBuffer,
 } from "hyparquet";
 import { authHeaders } from "./auth";
+import { readLocalFileAsArrayBuffer } from "./localFileUtils";
 
 export interface DatasetMetadata {
   codebase_version: string;
@@ -56,7 +57,24 @@ type ParquetFile = ArrayBuffer | AsyncBuffer;
 
 const parquetFileCache = new Map<string, AsyncBuffer>();
 
+const LOCAL_SCHEME = "localfile://";
+
 export async function fetchParquetFile(url: string): Promise<ParquetFile> {
+  if (url.startsWith(LOCAL_SCHEME)) {
+    const relPath = url.slice(LOCAL_SCHEME.length); // "lerobot/pusht/data/..."
+    if (typeof window === "undefined") {
+      // Server-side: read directly from disk. fs is stubbed to false in the
+      // client bundle (next.config.ts webpack fallback), so the import
+      // compiles; this branch never runs in the browser.
+      return readLocalFileAsArrayBuffer(relPath);
+    }
+    // Client-side: fetch via the /api/local route.
+    const res = await fetch(`/api/local/${relPath}`, { cache: "no-store" });
+    if (!res.ok)
+      throw new Error(`Failed to fetch local parquet file: ${res.status}`);
+    return res.arrayBuffer();
+  }
+
   const cached = parquetFileCache.get(url);
   if (cached) return cached;
 

@@ -3,6 +3,7 @@
  */
 
 import { authHeaders } from "./auth";
+import { readLocalJson } from "./localFileUtils";
 
 const DATASET_URL =
   process.env.DATASET_URL || "https://huggingface.co/datasets";
@@ -61,6 +62,28 @@ function pruneDatasetInfoCache(now: number) {
 }
 
 export async function getDatasetInfo(repoId: string): Promise<DatasetInfo> {
+  if (repoId.startsWith("local:")) {
+    const actualId = repoId.slice("local:".length); // "org/dataset"
+    if (typeof window === "undefined") {
+      // Server-side: read directly from disk via localFileUtils.
+      // Client bundle stubs out `fs` via next.config.ts webpack fallback so
+      // the import compiles; this branch never runs in the browser.
+      return readLocalJson<DatasetInfo>(repoId, "meta/info.json");
+    }
+    // Client-side: fetch via the /api/local route (served by Next.js).
+    const res = await fetch(`/api/local/${actualId}/meta/info.json`, {
+      cache: "no-store",
+    });
+    if (!res.ok)
+      throw new Error(`Failed to fetch local dataset info: ${res.status}`);
+    const data = await res.json();
+    if (!data.features)
+      throw new Error(
+        "Dataset info.json does not have the expected features structure",
+      );
+    return data as DatasetInfo;
+  }
+
   const now = Date.now();
   pruneDatasetInfoCache(now);
 
@@ -149,8 +172,13 @@ export async function getDatasetVersion(repoId: string): Promise<string> {
 
 export function buildVersionedUrl(
   repoId: string,
-  version: string,
-  path: string,
+  _version: string,
+  filePath: string,
 ): string {
-  return `${DATASET_URL}/${repoId}/resolve/main/${path}`;
+  if (repoId.startsWith("local:")) {
+    // localfile:// is resolved server-side; proxyHfUrl() in auth.ts converts
+    // it to /api/local/… for browser video/fetch use.
+    return `localfile://${repoId.slice("local:".length)}/${filePath}`;
+  }
+  return `${DATASET_URL}/${repoId}/resolve/main/${filePath}`;
 }

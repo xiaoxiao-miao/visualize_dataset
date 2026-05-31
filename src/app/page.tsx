@@ -73,6 +73,7 @@ function HomeInner() {
   const [isLoading, setIsLoading] = useState(false);
   const [hasFetched, setHasFetched] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const [localInput, setLocalInput] = useState("");
 
   useEffect(() => {
     if (!query.trim()) {
@@ -285,6 +286,36 @@ function HomeInner() {
 
         <div className="mt-3 animate-fade-in-late">
           <HfAuthButton variant="ghost" />
+        </div>
+
+        {/* Local dataset input */}
+        <div className="mt-5 flex flex-col items-center gap-2 animate-fade-in-late">
+          <p className="text-white/35 text-xs uppercase tracking-widest font-medium">
+            — or open a local dataset —
+          </p>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const v = localInput.trim();
+              if (v) navigate(`/local/${v}/episode_0`);
+            }}
+            className="flex gap-2"
+          >
+            <input
+              type="text"
+              value={localInput}
+              onChange={(e) => setLocalInput(e.target.value)}
+              placeholder="org/dataset  (from LOCAL_DATASET_BASE_PATH)"
+              className="pl-4 pr-4 py-2 rounded-md text-sm text-white bg-white/10 backdrop-blur-sm border border-white/20 focus:outline-none focus:border-cyan-400 w-[320px] placeholder:text-white/30 transition-colors"
+              autoComplete="off"
+            />
+            <button
+              type="submit"
+              className="px-4 py-2 rounded-md bg-white/15 border border-white/20 text-white text-sm font-medium hover:bg-white/25 active:scale-95 transition-all"
+            >
+              Open
+            </button>
+          </form>
         </div>
 
         {/* Example Datasets */}
